@@ -38,7 +38,7 @@ func run() error {
 	defer application.Close()
 	server := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           moviehttp.NewRouter(application.Movies, application.Search, cfg.OperationTimeout),
+		Handler:           moviehttp.NewRouter(application.Movies, application.Search, application, cfg.OperationTimeout),
 		ReadHeaderTimeout: cfg.OperationTimeout,
 	}
 	defer server.Close()

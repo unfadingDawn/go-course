@@ -23,7 +23,7 @@ func (s *MovieService) LoadMovies(ctx context.Context, from, to int) (domain.Loa
 		}
 		if err != nil {
 			log.Printf("LoadMovies: movie_id=%d from=%d to=%d: %v", id, from, to, err)
-			failure := domain.MovieLoadError{ID: int64(id), Code: "unavailable", Message: "Movie service request failed"}
+			failure := domain.MovieLoadError{ID: int64(id), Code: "unavailable", Message: "Movie service request failed", Err: err}
 			if errors.Is(err, context.DeadlineExceeded) {
 				failure.Code = "deadline_exceeded"
 				failure.Message = "Movie service timed out"

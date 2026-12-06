@@ -42,6 +42,16 @@ func (h *Handler) LoadMovies(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// A missing ID is not a storage failure. HTTP returns the available movies
+	// as an array, while the shared use case retains errors for the gRPC API.
+	failures := make([]domain.MovieLoadError, 0, len(result.Errors))
+	for _, failure := range result.Errors {
+		if !errors.Is(failure.Err, domain.ErrMovieNotFound) {
+			failures = append(failures, failure)
+		}
+	}
+	result.Errors = failures
+
 	w.Header().Set("Content-Type", "application/json")
 	var body any = result.Movies
 	statusCode := http.StatusOK

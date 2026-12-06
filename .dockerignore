@@ -1,0 +1,12 @@
+.git
+.github
+.env
+.env.*
+**/*_test.go
+coverage*
+*.out
+*.log
+bin/
+tmp/
+.idea/
+.vscode/

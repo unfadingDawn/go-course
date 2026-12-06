@@ -14,12 +14,13 @@ type SearchRepository interface {
 }
 
 type SearchIndex interface {
-	FindIDs(ctx context.Context, words []string) ([]int, error)
+	ActiveVersion(ctx context.Context) (string, error)
+	FindIDs(ctx context.Context, version string, words []string) ([]int, error)
 }
 
 type SearchCache interface {
-	Get(ctx context.Context, query string) ([]byte, bool, error)
-	Set(ctx context.Context, query string, body []byte) error
+	Get(ctx context.Context, version, query string) ([]byte, bool, error)
+	Set(ctx context.Context, version, query string, body []byte) error
 }
 
 type SearchUseCase interface {
@@ -42,7 +43,11 @@ func (s *SearchService) Search(ctx context.Context, query string) ([]byte, error
 		return nil, domain.ErrEmptySearchQuery
 	}
 
-	body, found, err := s.cache.Get(ctx, query)
+	version, err := s.index.ActiveVersion(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("get search index version: %w", err)
+	}
+	body, found, err := s.cache.Get(ctx, version, query)
 	if err != nil {
 		return nil, err
 	}
@@ -50,7 +55,7 @@ func (s *SearchService) Search(ctx context.Context, query string) ([]byte, error
 		return body, nil
 	}
 
-	ids, err := s.index.FindIDs(ctx, tokenize(query))
+	ids, err := s.index.FindIDs(ctx, version, tokenize(query))
 	if err != nil {
 		return nil, fmt.Errorf("search movie index: %w", err)
 	}
@@ -68,7 +73,7 @@ func (s *SearchService) Search(ctx context.Context, query string) ([]byte, error
 	if err != nil {
 		return nil, fmt.Errorf("encode search results: %w", err)
 	}
-	if err := s.cache.Set(ctx, query, body); err != nil {
+	if err := s.cache.Set(ctx, version, query, body); err != nil {
 		return nil, err
 	}
 	return body, nil

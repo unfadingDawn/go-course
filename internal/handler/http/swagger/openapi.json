@@ -5,7 +5,7 @@
     "/load-movies": {
       "get": {
         "summary": "Load movies in an inclusive ID range",
-        "description": "Requires 1 <= from <= to. Full success returns an array. Individual failures do not stop the range: 502 returns movies and errors, or 504 if any individual request timed out. These objects also cover all-items-failed cases. Cancellation or expiration of the entire operation stops processing; an operation timeout returns a plain-text 504 without partial results.",
+        "description": "Requires 1 <= from <= to. Returns an array of available movies; missing IDs are skipped, and a range with no available movies returns []. Actual storage failures do not stop the range: 502 returns movies and errors, or 504 if any individual request timed out. These objects also cover all-items-failed cases, excluding missing IDs. Cancellation or expiration of the entire operation stops processing; an operation timeout returns a plain-text 504 without partial results.",
         "parameters": [
           {"name": "from", "in": "query", "required": true, "schema": {"type": "integer", "minimum": 1}},
           {"name": "to", "in": "query", "required": true, "schema": {"type": "integer", "minimum": 1}}
